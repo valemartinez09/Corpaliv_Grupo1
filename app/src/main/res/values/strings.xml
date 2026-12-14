@@ -166,4 +166,7 @@
     <string name="btn_reintentar">Reintentar</string>
 
 
+    <string name="cuenta_error_usuario">Mínimo 3 caracteres</string>
+    <string name="cuenta_error_obligatorio">Este campo es obligatorio</string>
+    <string name="cuenta_error_clave">Mínimo 8 caracteres, con letras y números</string>
 </resources>

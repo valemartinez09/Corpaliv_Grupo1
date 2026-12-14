@@ -1,15 +1,6 @@
 package com.app.corpaliv_grupo1.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
@@ -17,17 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,11 +34,6 @@ import com.app.corpaliv_grupo1.ui.components.CampoTexto
 import com.app.corpaliv_grupo1.viewmodel.LoginViewModel
 import kotlinx.coroutines.flow.first
 
-/**
- * Acceso para funcionarios del equipo de vinculación.
- * Valida los campos, consulta a funcionarios-service y, si las credenciales
- * son correctas, guarda la sesión en DataStore y abre el panel.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginFuncionarioScreen(navController: NavController) {
@@ -75,22 +51,19 @@ fun LoginFuncionarioScreen(navController: NavController) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val foco = LocalFocusManager.current
 
-    // Si ya hay una sesión guardada, se salta el login y se abre el panel
-    LaunchedEffect(Unit) {
-        if (SesionDataStore(contexto).observar().first() != null) {
-            navController.navigate(Routes.PanelFuncionario.route) {
-                popUpTo(Routes.LoginFuncionario.route) { inclusive = true }
-            }
+    fun abrirPanel() {
+        navController.navigate(Routes.PanelFuncionario.route) {
+            popUpTo(Routes.LoginFuncionario.route) { inclusive = true }
         }
     }
 
-    // Cuando el ViewModel marca autenticado, se navega al panel
+    // Si ya hay una sesión guardada, se salta el login
+    LaunchedEffect(Unit) {
+        if (SesionDataStore(contexto).observar().first() != null) abrirPanel()
+    }
+
     LaunchedEffect(estado.autenticado) {
-        if (estado.autenticado) {
-            navController.navigate(Routes.PanelFuncionario.route) {
-                popUpTo(Routes.LoginFuncionario.route) { inclusive = true }
-            }
-        }
+        if (estado.autenticado) abrirPanel()
     }
 
     Scaffold(
@@ -109,9 +82,7 @@ fun LoginFuncionarioScreen(navController: NavController) {
         }
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter
         ) {
             Column(
@@ -123,7 +94,6 @@ fun LoginFuncionarioScreen(navController: NavController) {
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Credenciales de prueba (datos ficticios del MVP)
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -160,7 +130,6 @@ fun LoginFuncionarioScreen(navController: NavController) {
                     visualTransformation = PasswordVisualTransformation()
                 )
 
-                // Error de credenciales incorrectas
                 estado.errorGeneral?.let {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -177,16 +146,13 @@ fun LoginFuncionarioScreen(navController: NavController) {
                     }
                 }
 
-                // El botón va FUERA del bloque de error: siempre visible
                 Button(
                     onClick = {
                         foco.clearFocus()
                         viewModel.ingresar()
                     },
                     enabled = !estado.cargando,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) {
                     if (estado.cargando) {
                         CircularProgressIndicator(
