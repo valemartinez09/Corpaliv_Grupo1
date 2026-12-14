@@ -84,14 +84,14 @@
     <string name="btn_volver_inicio">Volver al inicio</string>
 
     <!-- Funcionario -->
-    <string name="login_titulo">Acceso funcionarios</string>
+    <string name="login_titulo">Iniciar sesión</string>
     <string name="label_usuario">Usuario</string>
     <string name="label_clave">Contraseña</string>
     <string name="btn_ingresar">Ingresar</string>
     <string name="error_usuario">Ingresa tu usuario</string>
     <string name="error_clave">Ingresa tu contraseña</string>
     <string name="error_credenciales">Usuario o contraseña incorrectos</string>
-    <string name="login_demo">Demo: usuario funcionario · contraseña alba2026</string>
+    <string name="login_demo">Demo: admin / admin2026 · funcionario / alba2026</string>
     <string name="panel_titulo">Panel de funcionario</string>
     <string name="panel_proximamente">Aquí verás los registros de interés recibidos.</string>
     <string name="btn_cerrar_sesion">Cerrar sesión</string>
@@ -166,7 +166,23 @@
     <string name="btn_reintentar">Reintentar</string>
 
 
-    <string name="cuenta_error_usuario">Mínimo 3 caracteres</string>
+    <string name="cuenta_error_usuario">Mínimo 3 caracteres, sin espacios ni @</string>
     <string name="cuenta_error_obligatorio">Este campo es obligatorio</string>
     <string name="cuenta_error_clave">Mínimo 8 caracteres, con letras y números</string>
+    <string name="cuenta_titulo">Mi cuenta</string>
+    <string name="cuenta_registro">Crear cuenta</string>
+    <string name="cuenta_recuperar">Recuperar contraseña</string>
+    <string name="cuenta_nombre">Nombre</string>
+    <string name="cuenta_mascota">¿Nombre de tu primera mascota?</string>
+    <string name="cuenta_clave_nueva">Contraseña nueva</string>
+    <string name="cuenta_clave_actual">Contraseña actual</string>
+    <string name="cuenta_clave_opcional">Contraseña nueva (opcional)</string>
+    <string name="cuenta_cambiar_clave">Cambiar contraseña</string>
+    <string name="cuenta_clave_cambiada">Contraseña cambiada. Ya puedes iniciar sesión.</string>
+    <string name="cuenta_rol">Rol: %1$s</string>
+    <string name="cuenta_ver_registros">Ver registros</string>
+    <string name="cuenta_aportar">Hacer un aporte</string>
+    <string name="cuenta_editar">Editar perfil</string>
+    <string name="cuenta_guardar">Guardar cambios</string>
+    <string name="cuenta_guardado">Perfil actualizado</string>
 </resources>

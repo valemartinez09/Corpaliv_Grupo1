@@ -18,4 +18,7 @@ sealed class Routes(val route: String) {
     }
     object LoginFuncionario : Routes("funcionario/login")
     object PanelFuncionario : Routes("funcionario/panel")
+    object Registro : Routes("cuenta/registro")
+    object Recuperar : Routes("cuenta/recuperar")
+    object MiCuenta : Routes("cuenta/perfil")
 }

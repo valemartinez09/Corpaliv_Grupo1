@@ -49,7 +49,7 @@ class CuentaViewModel @JvmOverloads constructor(
     fun registrar() {
         val s = _estado.value
         val v = s.copy(
-            errorUsuario = if (s.usuario.trim().length < 3) R.string.cuenta_error_usuario else null,
+            errorUsuario = if (!Regex("[A-Za-z0-9._-]{3,40}").matches(s.usuario.trim())) R.string.cuenta_error_usuario else null,
             errorNombre = if (s.nombre.isBlank()) R.string.cuenta_error_obligatorio else null,
             errorClave = if (!claveValida(s.clave)) R.string.cuenta_error_clave else null,
             errorRespuesta = if (s.respuesta.isBlank()) R.string.cuenta_error_obligatorio else null

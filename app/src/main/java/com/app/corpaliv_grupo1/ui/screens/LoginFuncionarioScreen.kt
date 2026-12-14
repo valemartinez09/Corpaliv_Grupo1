@@ -51,19 +51,19 @@ fun LoginFuncionarioScreen(navController: NavController) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val foco = LocalFocusManager.current
 
-    fun abrirPanel() {
-        navController.navigate(Routes.PanelFuncionario.route) {
+    fun abrirCuenta() {
+        navController.navigate(Routes.MiCuenta.route) {
             popUpTo(Routes.LoginFuncionario.route) { inclusive = true }
         }
     }
 
     // Si ya hay una sesión guardada, se salta el login
     LaunchedEffect(Unit) {
-        if (SesionDataStore(contexto).observar().first() != null) abrirPanel()
+        if (SesionDataStore(contexto).observar().first() != null) abrirCuenta()
     }
 
     LaunchedEffect(estado.autenticado) {
-        if (estado.autenticado) abrirPanel()
+        if (estado.autenticado) abrirCuenta()
     }
 
     Scaffold(
@@ -166,6 +166,14 @@ fun LoginFuncionarioScreen(navController: NavController) {
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
+                }
+
+                TextButton(onClick = { navController.navigate(Routes.Registro.route) }) {
+                    Text(stringResource(R.string.cuenta_registro))
+                }
+
+                TextButton(onClick = { navController.navigate(Routes.Recuperar.route) }) {
+                    Text(stringResource(R.string.cuenta_recuperar))
                 }
             }
         }

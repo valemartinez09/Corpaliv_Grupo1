@@ -10,6 +10,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.app.corpaliv_grupo1.ui.screens.MiCuentaScreen
+import com.app.corpaliv_grupo1.ui.screens.RecuperarScreen
+import com.app.corpaliv_grupo1.ui.screens.RegistroScreen
 import com.app.corpaliv_grupo1.ui.screens.AportePersonaScreen
 import com.app.corpaliv_grupo1.ui.screens.ColaborarScreen
 import com.app.corpaliv_grupo1.ui.screens.FormularioScreen
@@ -62,5 +65,8 @@ fun AppNavigation() {
 
         composable(Routes.LoginFuncionario.route) { LoginFuncionarioScreen(navController) }
         composable(Routes.PanelFuncionario.route) { PanelFuncionarioScreen(navController) }
+        composable(Routes.Registro.route) { RegistroScreen(navController) }
+        composable(Routes.Recuperar.route) { RecuperarScreen(navController) }
+        composable(Routes.MiCuenta.route) { MiCuentaScreen(navController) }
     }
 }
