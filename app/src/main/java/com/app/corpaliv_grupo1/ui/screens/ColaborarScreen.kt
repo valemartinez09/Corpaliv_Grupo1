@@ -42,7 +42,7 @@ import androidx.navigation.NavController
 import com.app.corpaliv_grupo1.R
 import com.app.corpaliv_grupo1.model.TipoColaborador
 import com.app.corpaliv_grupo1.navigation.Routes
-
+import com.app.corpaliv_grupo1.ui.components.TarjetaIndicadores
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColaborarScreen(navController: NavController) {
@@ -106,6 +106,7 @@ fun ColaborarScreen(navController: NavController) {
                         navController.navigate(Routes.Formulario.crear(TipoColaborador.EMPRESA))
                     }
                 )
+                TarjetaIndicadores()
             }
         }
     }

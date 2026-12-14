@@ -1,4 +1,14 @@
 <resources>
+    <!--Camaraa -->
+    <string name="foto_titulo">Foto (opcional)</string>
+    <string name="foto_ayuda">La foto solo se muestra aquí: no se envía ni se guarda.</string>
+    <string name="foto_tomar">Tomar foto</string>
+    <string name="foto_repetir">Tomar otra</string>
+    <string name="foto_quitar">Quitar foto</string>
+    <string name="foto_descripcion">Foto tomada para el formulario</string>
+    <string name="error_foto_permiso">Sin permiso de cámara. Actívalo en los Ajustes del teléfono.</string>
+    <string name="error_foto_camara">No se pudo abrir la cámara.</string>
+
     <string name="app_name">CORPALIV</string>
 
     <!-- Edición de registros -->
