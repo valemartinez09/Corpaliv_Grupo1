@@ -14,9 +14,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,30 +49,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import com.app.corpaliv_grupo1.R
+import com.app.corpaliv_grupo1.data.SesionDataStore
 import com.app.corpaliv_grupo1.data.remote.dto.RegistroResponse
 import com.app.corpaliv_grupo1.model.EstadoRegistro
 import com.app.corpaliv_grupo1.model.TipoColaborador
 import com.app.corpaliv_grupo1.navigation.Routes
+import com.app.corpaliv_grupo1.ui.components.CampoTexto
+import com.app.corpaliv_grupo1.viewmodel.EdicionUi
 import com.app.corpaliv_grupo1.viewmodel.PanelFuncionarioViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Panel del funcionario: lista los registros de interés que entrega registros-service. */
+/** Panel del funcionario: lista, edita, marca y elimina los registros de registros-service. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PanelFuncionarioScreen(
-    navController: NavController,
-    viewModel: PanelFuncionarioViewModel = viewModel()
-) {
+fun PanelFuncionarioScreen(navController: NavController) {
+    val contexto = LocalContext.current.applicationContext
+
+    // El ViewModel recibe cómo cerrar la sesión sin conocer DataStore
+    val viewModel: PanelFuncionarioViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                PanelFuncionarioViewModel(alCerrarSesion = { SesionDataStore(contexto).cerrar() })
+            }
+        }
+    )
+
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     // Registro pendiente de confirmar eliminación (null = sin diálogo)
     var porEliminar by remember { mutableStateOf<RegistroResponse?>(null) }
@@ -153,6 +175,7 @@ fun PanelFuncionarioScreen(
                                         registro = registro,
                                         procesando = estado.procesandoId == registro.id,
                                         onContactado = { viewModel.marcarContactado(registro.id) },
+                                        onEditar = { viewModel.editar(registro) },
                                         onEliminar = { porEliminar = registro }
                                     )
                                 }
@@ -163,9 +186,11 @@ fun PanelFuncionarioScreen(
 
                 Button(
                     onClick = {
-                        // Cerrar sesión: vuelve a Inicio y limpia el historial
-                        navController.navigate(Routes.Inicio.route) {
-                            popUpTo(Routes.Inicio.route) { inclusive = true }
+                        // Cerrar sesión: borra la sesión guardada y vuelve a Inicio
+                        viewModel.cerrarSesion {
+                            navController.navigate(Routes.Inicio.route) {
+                                popUpTo(Routes.Inicio.route) { inclusive = true }
+                            }
                         }
                     },
                     modifier = Modifier
@@ -200,6 +225,95 @@ fun PanelFuncionarioScreen(
             }
         )
     }
+
+    estado.edicion?.let { edicion ->
+        DialogoEdicion(
+            edicion = edicion,
+            onNombre = viewModel::onEdicionNombre,
+            onContacto = viewModel::onEdicionContacto,
+            onCorreo = viewModel::onEdicionCorreo,
+            onMensaje = viewModel::onEdicionMensaje,
+            onGuardar = viewModel::guardarEdicion,
+            onCancelar = viewModel::cancelarEdicion
+        )
+    }
+}
+
+@Composable
+private fun DialogoEdicion(
+    edicion: EdicionUi,
+    onNombre: (String) -> Unit,
+    onContacto: (String) -> Unit,
+    onCorreo: (String) -> Unit,
+    onMensaje: (String) -> Unit,
+    onGuardar: () -> Unit,
+    onCancelar: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!edicion.guardando) onCancelar() },
+        title = { Text(stringResource(R.string.dialogo_editar_titulo)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CampoTexto(
+                    valor = edicion.nombre,
+                    onCambio = onNombre,
+                    etiqueta = if (edicion.esEmpresa) R.string.label_nombre_empresa
+                    else R.string.label_nombre_persona,
+                    icono = Icons.Default.Person,
+                    error = edicion.errorNombre
+                )
+
+                // Solo las empresas tienen persona de contacto
+                if (edicion.esEmpresa) {
+                    CampoTexto(
+                        valor = edicion.contacto,
+                        onCambio = onContacto,
+                        etiqueta = R.string.label_contacto,
+                        icono = Icons.Default.Person,
+                        error = edicion.errorContacto
+                    )
+                }
+
+                CampoTexto(
+                    valor = edicion.correo,
+                    onCambio = onCorreo,
+                    etiqueta = R.string.label_correo,
+                    icono = Icons.Default.Email,
+                    error = edicion.errorCorreo,
+                    keyboardType = KeyboardType.Email
+                )
+
+                CampoTexto(
+                    valor = edicion.mensaje,
+                    onCambio = onMensaje,
+                    etiqueta = R.string.label_mensaje,
+                    icono = Icons.Default.Create,
+                    imeAction = ImeAction.Done,
+                    minLines = 3
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onGuardar, enabled = !edicion.guardando) {
+                if (edicion.guardando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(stringResource(R.string.btn_guardar))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar, enabled = !edicion.guardando) {
+                Text(stringResource(R.string.btn_cancelar))
+            }
+        }
+    )
 }
 
 @Composable
@@ -207,6 +321,7 @@ private fun RegistroCard(
     registro: RegistroResponse,
     procesando: Boolean,
     onContactado: () -> Unit,
+    onEditar: () -> Unit,
     onEliminar: () -> Unit
 ) {
     val fecha = remember(registro.fecha) {
@@ -242,11 +357,19 @@ private fun RegistroCard(
                     )
                     Text(text = fecha, style = MaterialTheme.typography.labelSmall)
                 }
-                IconButton(onClick = onEliminar, enabled = !procesando) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.cd_eliminar_registro)
-                    )
+                Row {
+                    IconButton(onClick = onEditar, enabled = !procesando) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.cd_editar_registro)
+                        )
+                    }
+                    IconButton(onClick = onEliminar, enabled = !procesando) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.cd_eliminar_registro)
+                        )
+                    }
                 }
             }
 

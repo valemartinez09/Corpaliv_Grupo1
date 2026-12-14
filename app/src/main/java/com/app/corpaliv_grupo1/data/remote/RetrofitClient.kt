@@ -4,7 +4,10 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val HOST = "http://localhost"
+    // 10.0.2.2 es la dirección del computador visto desde el EMULADOR de Android.
+    // Con un celular físico, cámbiala por la IP de tu computador (ej: http://192.168.1.50)
+    // o usa "adb reverse" y deja http://localhost.
+    private const val HOST = "http://10.0.2.2"
 
     private const val BASE_REGISTROS = "$HOST:9201/"
     private const val BASE_FUNCIONARIOS = "$HOST:9202/"

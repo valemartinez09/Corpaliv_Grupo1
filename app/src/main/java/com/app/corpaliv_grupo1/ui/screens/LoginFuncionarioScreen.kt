@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,25 +43,46 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import com.app.corpaliv_grupo1.R
+import com.app.corpaliv_grupo1.data.SesionDataStore
 import com.app.corpaliv_grupo1.navigation.Routes
 import com.app.corpaliv_grupo1.ui.components.CampoTexto
 import com.app.corpaliv_grupo1.viewmodel.LoginViewModel
+import kotlinx.coroutines.flow.first
 
 /**
  * Acceso para funcionarios del equipo de vinculación.
- * Valida los campos, simula la consulta al backend y, si las credenciales
- * son correctas, abre el panel y saca el login de la pila de navegación.
+ * Valida los campos, consulta a funcionarios-service y, si las credenciales
+ * son correctas, guarda la sesión en DataStore y abre el panel.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginFuncionarioScreen(
-    navController: NavController,
-    viewModel: LoginViewModel = viewModel()
-) {
+fun LoginFuncionarioScreen(navController: NavController) {
+    val contexto = LocalContext.current.applicationContext
+
+    // El ViewModel recibe cómo guardar la sesión sin conocer DataStore
+    val viewModel: LoginViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                LoginViewModel(alIngresar = { sesion -> SesionDataStore(contexto).guardar(sesion) })
+            }
+        }
+    )
+
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val foco = LocalFocusManager.current
+
+    // Si ya hay una sesión guardada, se salta el login y se abre el panel
+    LaunchedEffect(Unit) {
+        if (SesionDataStore(contexto).observar().first() != null) {
+            navController.navigate(Routes.PanelFuncionario.route) {
+                popUpTo(Routes.LoginFuncionario.route) { inclusive = true }
+            }
+        }
+    }
 
     // Cuando el ViewModel marca autenticado, se navega al panel
     LaunchedEffect(estado.autenticado) {
@@ -153,29 +175,30 @@ fun LoginFuncionarioScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                }
 
-                    Button(
-                        onClick = {
-                            foco.clearFocus()
-                            viewModel.ingresar()
-                        },
-                        enabled = !estado.cargando,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    ) {
-                        if (estado.cargando) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.btn_ingresar),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
+                // El botón va FUERA del bloque de error: siempre visible
+                Button(
+                    onClick = {
+                        foco.clearFocus()
+                        viewModel.ingresar()
+                    },
+                    enabled = !estado.cargando,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    if (estado.cargando) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.btn_ingresar),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                 }
             }

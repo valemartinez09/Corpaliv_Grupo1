@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.corpaliv_grupo1.R
+import com.app.corpaliv_grupo1.data.Sesion
 import com.app.corpaliv_grupo1.repository.FuncionarioRepository
 import com.app.corpaliv_grupo1.repository.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,9 @@ data class LoginUiState(
 )
 
 class LoginViewModel(
-    private val repositorio: FuncionarioRepository = FuncionarioRepository()
+    private val repositorio: FuncionarioRepository = FuncionarioRepository(),
+    // Se ejecuta cuando el login es correcto (ej: guardar la sesión en DataStore)
+    private val alIngresar: suspend (Sesion) -> Unit = {}
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(LoginUiState())
@@ -52,8 +55,18 @@ class LoginViewModel(
             _estado.update { it.copy(cargando = true, errorGeneral = null) }
 
             when (val resultado = repositorio.login(s.usuario, s.clave)) {
-                is Resultado.Exito -> _estado.update {
-                    it.copy(cargando = false, autenticado = true)
+                is Resultado.Exito -> {
+                    // Si falla el guardado local, el login igual es válido
+                    runCatching {
+                        alIngresar(
+                            Sesion(
+                                id = resultado.datos.id,
+                                usuario = resultado.datos.usuario,
+                                nombre = resultado.datos.nombre
+                            )
+                        )
+                    }
+                    _estado.update { it.copy(cargando = false, autenticado = true) }
                 }
                 is Resultado.Error -> _estado.update {
                     it.copy(cargando = false, errorGeneral = resultado.mensaje)

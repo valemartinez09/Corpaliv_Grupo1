@@ -1,6 +1,11 @@
 <resources>
     <string name="app_name">CORPALIV</string>
 
+    <!-- Edición de registros -->
+    <string name="cd_editar_registro">Editar registro</string>
+    <string name="dialogo_editar_titulo">Editar registro</string>
+    <string name="btn_guardar">Guardar</string>
+
     <!-- Accesibilidad -->
     <string name="cd_logo">Logo de CORPALIV</string>
     <string name="cd_volver">Volver</string>
