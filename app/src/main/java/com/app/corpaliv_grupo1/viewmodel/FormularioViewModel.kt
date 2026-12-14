@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import android.graphics.Bitmap
 
 class FormularioViewModel @JvmOverloads constructor(
     savedStateHandle: SavedStateHandle,
@@ -88,6 +89,20 @@ class FormularioViewModel @JvmOverloads constructor(
     fun onCartaEliminada() =
         _estado.update { it.copy(carta = null, errores = it.errores.copy(carta = null)) }
 
+    // null significa que la persona canceló la cámara: se conserva la foto anterior
+    fun onFotoTomada(foto: Bitmap?) {
+        if (foto == null) return
+        _estado.update { it.copy(foto = foto, errores = it.errores.copy(foto = null)) }
+    }
+
+    fun onFotoEliminada() =
+        _estado.update { it.copy(foto = null, errores = it.errores.copy(foto = null)) }
+
+    fun onPermisoCamaraDenegado() =
+        _estado.update { it.copy(errores = it.errores.copy(foto = R.string.error_foto_permiso)) }
+
+    fun onCamaraNoDisponible() =
+        _estado.update { it.copy(errores = it.errores.copy(foto = R.string.error_foto_camara)) }
     fun onMensajeChange(valor: String) =
         _estado.update { it.copy(mensaje = valor) }
 
@@ -103,7 +118,8 @@ class FormularioViewModel @JvmOverloads constructor(
             correo = if (!CORREO_REGEX.matches(s.correo.trim())) R.string.error_correo else null,
             modalidad = if (s.modalidad == null) R.string.error_modalidad else null,
             terminos = if (!s.aceptaTerminos) R.string.error_terminos else null,
-            carta = s.errores.carta
+            carta = s.errores.carta,
+            foto = s.errores.foto
         )
         _estado.update { it.copy(errores = errores) }
         return errores.sinErrores()

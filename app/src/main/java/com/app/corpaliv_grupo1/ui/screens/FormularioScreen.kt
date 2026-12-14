@@ -1,5 +1,13 @@
 package com.app.corpaliv_grupo1.ui.screens
-
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -159,6 +167,21 @@ private fun ContenidoFormulario(
             }
             viewModel.onCartaSeleccionada(Archivos.leer(contexto, uri))
         }
+    }
+    // Recurso nativo: cámara
+    val camara = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { bitmap -> viewModel.onFotoTomada(bitmap) }
+
+    fun abrirCamara() {
+        runCatching { camara.launch(null) }
+            .onFailure { viewModel.onCamaraNoDisponible() }
+    }
+
+    val permisoCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) abrirCamara() else viewModel.onPermisoCamaraDenegado()
     }
 
     Box(
@@ -367,6 +390,62 @@ private fun ContenidoFormulario(
                 minLines = 3
             )
 
+            // Foto tomada con la cámara
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.foto_titulo),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.foto_ayuda),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                estado.foto?.let { foto ->
+                    Image(
+                        bitmap = foto.asImageBitmap(),
+                        contentDescription = stringResource(R.string.foto_descripcion),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(200.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .align(Alignment.CenterHorizontally)
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        val concedido = ContextCompat.checkSelfPermission(
+                            contexto, Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (concedido) abrirCamara()
+                        else permisoCamara.launch(Manifest.permission.CAMERA)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            if (estado.foto == null) R.string.foto_tomar
+                            else R.string.foto_repetir
+                        )
+                    )
+                }
+
+                if (estado.foto != null) {
+                    TextButton(onClick = viewModel::onFotoEliminada) {
+                        Text(stringResource(R.string.foto_quitar))
+                    }
+                }
+
+                estado.errores.foto?.let {
+                    Text(
+                        text = stringResource(it),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
             // Aceptación de contacto
             Column {
                 Row(
