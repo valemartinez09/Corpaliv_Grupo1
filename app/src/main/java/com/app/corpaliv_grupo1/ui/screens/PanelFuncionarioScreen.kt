@@ -63,6 +63,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import com.app.corpaliv_grupo1.R
 import com.app.corpaliv_grupo1.data.SesionDataStore
+import com.app.corpaliv_grupo1.model.RolUsuario
 import com.app.corpaliv_grupo1.data.remote.dto.RegistroResponse
 import com.app.corpaliv_grupo1.model.EstadoRegistro
 import com.app.corpaliv_grupo1.model.TipoColaborador
@@ -90,6 +91,11 @@ fun PanelFuncionarioScreen(navController: NavController) {
     )
 
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    // Solo el administrador puede eliminar
+    val sesion by remember { SesionDataStore(contexto).observar() }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val puedeEliminar = sesion?.let { RolUsuario.desde(it.rol).puedeEliminar } == true
+
     // Registro pendiente de confirmar eliminación (null = sin diálogo)
     var porEliminar by remember { mutableStateOf<RegistroResponse?>(null) }
 
@@ -173,6 +179,7 @@ fun PanelFuncionarioScreen(navController: NavController) {
                                 items(estado.registros, key = { it.id }) { registro ->
                                     RegistroCard(
                                         registro = registro,
+                                        puedeEliminar = puedeEliminar,
                                         procesando = estado.procesandoId == registro.id,
                                         onContactado = { viewModel.marcarContactado(registro.id) },
                                         onEditar = { viewModel.editar(registro) },
@@ -319,6 +326,7 @@ private fun DialogoEdicion(
 @Composable
 private fun RegistroCard(
     registro: RegistroResponse,
+    puedeEliminar: Boolean,
     procesando: Boolean,
     onContactado: () -> Unit,
     onEditar: () -> Unit,
@@ -364,11 +372,13 @@ private fun RegistroCard(
                             contentDescription = stringResource(R.string.cd_editar_registro)
                         )
                     }
-                    IconButton(onClick = onEliminar, enabled = !procesando) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.cd_eliminar_registro)
-                        )
+                    if (puedeEliminar) {
+                        IconButton(onClick = onEliminar, enabled = !procesando) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.cd_eliminar_registro)
+                            )
+                        }
                     }
                 }
             }

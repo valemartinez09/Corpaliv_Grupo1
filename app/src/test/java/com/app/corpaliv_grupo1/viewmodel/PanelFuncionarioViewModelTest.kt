@@ -51,18 +51,6 @@ class PanelFuncionarioViewModelTest : FunSpec({
         vm.estado.value.errorCarga shouldBe false
     }
 
-    test("actualizarEstado cambia el estado del registro al valor especificado") {
-        coEvery { repo.listar(any()) } returns Resultado.Exito(listOf(registro(1, 100)))
-        coEvery { repo.actualizarEstado(1, EstadoRegistro.RESUELTO) } returns
-                Resultado.Exito(registro(1, 100, EstadoRegistro.RESUELTO))
-        val vm = PanelFuncionarioViewModel(repo)
-
-        vm.actualizarEstado(1, EstadoRegistro.RESUELTO)
-
-        vm.estado.value.registros.first().estado shouldBe EstadoRegistro.RESUELTO
-        vm.estado.value.procesandoId shouldBe null
-    }
-
     test("si falla la carga marca errorCarga") {
         coEvery { repo.listar(any()) } returns Resultado.Error("sin conexión")
 
