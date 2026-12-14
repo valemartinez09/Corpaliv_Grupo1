@@ -1,136 +1,145 @@
 # CORPALIV – App móvil de difusión de impacto social y vinculación empresarial
 
-Proyecto de la asignatura **DSY1105 – Desarrollo de Aplicaciones Móviles** (Duoc UC), Evaluación Parcial 2 (encargo en parejas).
+Proyecto final de la asignatura **DSY1105 – Desarrollo de Aplicaciones Móviles** (Duoc UC), Evaluación Final Transversal (EFT).
 
-Aplicación Android desarrollada con **Kotlin** y **Jetpack Compose** que representa una solución para la **Corporación de Padres y Amigos por el Limitado Visual (CORPALIV) y su Red Sociolaboral Alba Lab**.
+Aplicación Android desarrollada con **Kotlin** y **Jetpack Compose** que centraliza la propuesta de valor de la **Corporación de Padres y Amigos por el Limitado Visual (CORPALIV) y su Red Sociolaboral Alba Lab**, conectando a usuarios, empresas y funcionarios mediante una arquitectura de microservicios.
 
-> ⚠️ **Proyecto académico (MVP).** Todos los datos son ficticios. No ingreses datos personales reales en la app.
+> ⚠️ **Proyecto académico.** Todos los datos, credenciales y documentos son ficticios. No ingreses información personal real.
 
 ---
 
-## 👥 Integrantes
+## 👥 Integrantes y Equipo
 
-Valentina Martinez y Alexandra Vicuña
+| Nombre | Rol en el equipo |
+|--------|------------------|
+| Valentina Martinez | Desarrollo Frontend, Recursos Nativos y API Externa |
+| Alexandra Vicuña | Desarrollo Backend, Persistencia de Datos, Despliegue y Pruebas |
 
-**Equipo:** Grupo 1 · **Sección:** [DSY1105] ·
+**Equipo:** Grupo 1 · **Sección:** DSY1105
 
+---
 
-## 🎯 Contexto y problema
+## 🎯 Contexto y Problema
 
 CORPALIV promueve la autonomía, la participación y la inclusión social y laboral de personas con discapacidad múltiple, a través de la Escuela Especial Jan Van Dijk y la Red Sociolaboral Alba Lab.
 
 Hoy la información sobre cómo colaborar está dispersa en reuniones, redes sociales y contacto directo. Esto dificulta que el interés inicial de una persona o empresa se transforme en una colaboración concreta (donación, alianza, voluntariado, compra de productos o capacitación).
 
-**Solución:** una app móvil que centraliza la propuesta de valor de la organización, explica de forma simple cómo colaborar y permite dejar un registro de interés que el equipo de vinculación puede revisar.
+**Solución:** una app móvil que centraliza la propuesta de valor de la organización, explica de forma simple cómo colaborar y permite dejar un registro de interés que el equipo de vinculación puede revisar y gestionar.
 
-## ✨ Funcionalidades implementadas
+---
 
-### Vista de usuario (personas y empresas)
+## ✨ Funcionalidades Implementadas
 
+### 👤 Roles de Usuario (4 roles con privilegios diferenciados)
+
+1. **Administrador:** Gestión global de usuarios y estadísticas.
+2. **Funcionario de Vinculación:** Revisa, edita el estado y elimina registros de interés.
+3. **Colaborador Persona:** Se registra, gestiona su perfil y envía formularios de donación/voluntariado.
+4. **Colaborador Empresa:** Se registra como empresa, adjunta carta de presentación y revisa el estado de sus alianzas.
+
+### 📱 Flujo de Usuario (Frontend)
+
+- **Autenticación completa:** Inicio de sesión, registro de usuarios, recuperación de contraseña y modificación de perfil.
 - **Pantalla de inicio** con logo, identidad visual de CORPALIV y accesos a las secciones principales.
 - **Quiénes somos:** descripción de la organización y de cómo ayudar.
 - **Nuestros programas:** inclusión sociolaboral, producción y comercialización, y Escuela Jan Van Dijk.
 - **Quiero colaborar:** el usuario elige colaborar como **persona** o como **empresa**.
 - **Tu aporte (personas):** elección entre donación única, hacerse socio (donación mensual) u otra forma de ayudar.
 - **Formulario de interés** (adaptado según sea persona o empresa):
-  - Campos con ícono y mensaje de error por campo.
-  - Validaciones: nombre obligatorio, persona de contacto obligatoria para empresas, correo con formato válido, tipo de colaboración y aceptación de contacto obligatorios.
-  - Carta de presentación opcional para voluntariado (PDF, Word o texto, máximo 5 MB).
-  - Indicador de carga durante el envío.
+    - Campos con ícono y mensaje de error por campo.
+    - Validaciones: nombre obligatorio, persona de contacto obligatoria para empresas, correo con formato válido, tipo de colaboración y aceptación de contacto obligatorios.
+    - Carta de presentación opcional para voluntariado (PDF, Word o texto, máximo 5 MB).
+    - Indicador de carga durante el envío.
 - **Resumen** con los datos ingresados y mensaje de agradecimiento ("nos pondremos en contacto a la brevedad").
 
-### Vista de funcionario (equipo de vinculación)
+### 🛠️ Panel de Funcionario (Backend integrado)
 
-- Acceso desde un ícono en la pantalla de inicio.
-- **Login** con validación de campos y retroalimentación visual.
-- **Panel** con la lista de registros de interés recibidos (los más recientes primero), con opción de **eliminar** con confirmación y cierre de sesión.
+- Login seguro con persistencia de sesión mediante **DataStore**.
+- Panel CRUD: Listado de registros, **edición de estado** (Pendiente, Contactado, Resuelto) y eliminación con confirmación.
+- Cierre de sesión con limpieza de datos locales.
 
-### Credenciales de demostración (funcionario)
+### 🌐 API Externa Pública
 
-| Usuario | Contraseña |
-|---|---|
-| `funcionario` | `alba2026` |
+- **Mindicador.cl** (`https://mindicador.cl/api`): Consumida vía Retrofit para mostrar indicadores económicos (UF/Dólar) en la pantalla de "Quiero Colaborar", contextualizando el valor de las donaciones.
 
-> Son credenciales ficticias solo para el MVP académico. El login se valida de forma local, sin backend.
+### 📱 Recursos Nativos (2 integrados)
 
-## 🧩 Requisitos de la evaluación y dónde se cumplen
+1. **Selector de documentos** (`OpenDocument`): Selector nativo para adjuntar carta de presentación (PDF/Word).
+2. **Selector de imagen** (`PickVisualMedia` / `Camera`): Selector nativo para foto de perfil en la edición de usuario.
 
-| Requisito | Implementación |
-|---|---|
-| Interfaz organizada y navegación clara | Material Design 3, tema propio con la paleta del logo, `NavHost` con rutas centralizadas (`navigation/`) |
-| Formularios validados con íconos y mensajes visuales | `CampoTexto` reutilizable (ícono inicial, ícono de advertencia y texto de error), formulario de interés y login |
-| Validaciones desde la lógica | Se ejecutan en `FormularioViewModel` y `LoginViewModel`; la UI solo muestra el estado |
-| Animaciones funcionales | Transiciones entre pantallas, `Crossfade` del formulario al resumen, `AnimatedVisibility` (tarjetas y carta), animación de pulso en el inicio e indicadores de carga |
-| Estructura modular y persistencia local | MVVM + repositorio + **Room** (SQLite) para los registros de interés |
-| Recursos nativos | Selector de documentos del sistema (`OpenDocument`) para adjuntar la carta de presentación |
-| GitHub + Trello | Ver sección *Colaboración* |
+### 🎨 Animaciones y UX
 
-## 🏗️ Arquitectura
+- Transiciones suaves entre pantallas.
+- `AnimatedVisibility` en tarjetas y elementos dinámicos.
+- `Crossfade` en el resumen del formulario.
+- Animación de pulso en la pantalla de inicio.
+- Indicadores de carga durante operaciones de red.
 
-Patrón **MVVM** con separación por capas:
+---
 
-```
-app/src/main/java/com/app/corpaliv_grupo1/
-├── data/          # Room: RegistroEntity, RegistroDao, AppDatabase
-├── model/         # Modelos y estados de UI (Registro, FormularioUiState, enums de colaboración)
-├── repository/    # RegistroRepository (único punto de acceso a la base de datos)
-├── viewmodel/     # FormularioViewModel, LoginViewModel, PanelFuncionarioViewModel
-├── navigation/    # Rutas y NavHost (AppNavigation, Routes)
-├── ui/
-│   ├── screens/   # Pantallas Compose
-│   ├── components/# Componentes reutilizables (CampoTexto)
-│   └── theme/     # Colores, tipografía y tema (Corpaliv_Grupo1Theme)
-└── util/          # Archivos: lectura y validación del documento adjunto
-```
+## 🌐 Endpoints Utilizados
 
-**Flujo de datos:** `Pantalla (Compose)` → `ViewModel (StateFlow)` → `Repository` → `DAO (Room)`. El panel del funcionario observa un `Flow` de Room, por lo que se actualiza solo cuando llega o se elimina un registro.
+### APIs Propias (Microservicios en Spring Boot)
 
-## 🛠️ Tecnologías
+| Método | Endpoint | Descripción | Microservicio |
+|--------|----------|-------------|---------------|
+| `POST` | `/api/funcionarios/login` | Autenticación y obtención de rol | `funcionarios-service` |
+| `POST` | `/api/funcionarios/registro` | Registro de nuevos usuarios | `funcionarios-service` |
+| `POST` | `/api/funcionarios/recuperar` | Recuperación de contraseña | `funcionarios-service` |
+| `PUT` | `/api/funcionarios/perfil` | Modificación de perfil | `funcionarios-service` |
+| `GET`  | `/api/registros` | Listar registros de interés | `registros-service` |
+| `POST` | `/api/registros` | Crear nuevo registro | `registros-service` |
+| `PUT`  | `/api/registros/{id}` | Actualizar estado de registro | `registros-service` |
+| `DELETE`| `/api/registros/{id}` | Eliminar registro | `registros-service` |
+| `GET`  | `/api/programas` | Listar programas de CORPALIV | `programas-service` |
 
-- Kotlin 2.2.10 y Jetpack Compose (BOM 2026.02.01) con Material 3
-- Navigation Compose 2.7.7
-- Lifecycle ViewModel / StateFlow
-- Room 3.0.3 (`androidx.room3`) con KSP 2.3.6 y `AndroidSQLiteDriver`
-- Android Gradle Plugin 9.4.1
-- `minSdk` 24 · `compileSdk` / `targetSdk` 37
+### API Externa Pública
 
-## ▶️ Cómo ejecutar el proyecto
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET`  | `https://mindicador.cl/api` | Indicadores económicos (UF, Dólar, Euro) |
 
-**Requisitos**
+---
 
-- Android Studio reciente y compatible con Android Gradle Plugin 9.4.1
-- Android SDK 37 instalado (desde *SDK Manager*)
-- Emulador o dispositivo con Android 7.0 (API 24) o superior
+## 🏗️ Arquitectura y Tecnologías
 
-**Pasos**
+### App Móvil (Android)
 
-1. Clona el repositorio:
+- **Lenguaje:** Kotlin 2.2.10
+- **UI:** Jetpack Compose + Material 3
+- **Arquitectura:** MVVM (Model-View-ViewModel) + Repositorios
+- **Persistencia Local:**
+    - **Room** (caché de registros para modo offline)
+    - **DataStore** (sesión de usuario y preferencias)
+- **Red:** Retrofit 2 + OkHttp + Coroutines
+- **Pruebas:** Kotest 5.9.1 + MockK 1.13.13 + JUnit 5
+- **Navegación:** Navigation Compose 2.7.7
+
+### Backend (Microservicios)
+
+- **Framework:** Spring Boot (Java/Kotlin)
+- **Base de datos:** MySQL/PostgreSQL (según configuración local)
+- **Estructura:** 3 microservicios independientes
+    - `funcionarios-service` (puerto 8081)
+    - `registros-service` (puerto 8082)
+    - `programas-service` (puerto 8083)
+
+---
+## ▶️ Instrucciones para Ejecutar el Proyecto
+
+### 1. Requisitos Previos
+
+- Android Studio (última versión estable) con SDK 37.
+- JDK 17+ y Maven instalados (para el backend).
+- Base de datos MySQL/PostgreSQL activa.
+- Emulador o dispositivo con Android 7.0 (API 24) o superior.
+
+### 2. Levantar el Backend (Microservicios)
+
+1. Clonar el repositorio y navegar a la carpeta `backend/`.
+2. Levantar cada servicio en orden (cada uno en su puerto correspondiente):
    ```bash
-   git clone [URL DEL REPOSITORIO EN GITHUB]
-   ```
-2. Abre la carpeta del proyecto en Android Studio (*File > Open*).
-3. Espera a que termine la sincronización de Gradle (*Sync Project with Gradle Files*).
-4. Selecciona un emulador o conecta un dispositivo con la depuración USB activada.
-5. Presiona **Run ▶** (módulo `app`).
-
-**Cómo probar el flujo completo**
-
-1. En el inicio, toca **Quiero colaborar** y elige *persona* o *empresa*.
-2. Completa el formulario con datos ficticios y envía (prueba también dejar campos vacíos para ver las validaciones).
-3. Vuelve al inicio, toca el ícono de acceso para funcionarios e ingresa con `funcionario` / `alba2026`.
-4. En el panel verás el registro que acabas de enviar.
-
-## 🤝 Colaboración y control de versiones
-
-- **Git/GitHub:** trabajo por ramas (`feature/...`) integradas a `main`, con commits descriptivos de cada cambio.
-
-## ⚠️ Alcance y limitaciones (MVP)
-
-- No existe backend: los registros se guardan solo en el dispositivo, con Room.
-- El login del funcionario es una simulación local con credenciales ficticias.
-- Solo se adjunta el nombre y los datos del documento en el formulario; el archivo no se envía a ningún servidor.
-- Versión pensada para Android; no incluye versión iOS.
-
-## 📄 Licencia y uso académico
-
-Proyecto desarrollado con fines académicos para Duoc UC. Los datos y textos son de ejemplo.
+   cd funcionarios-service && ./mvnw spring-boot:run
+   cd ../programas-service && ./mvnw spring-boot:run
+   cd ../registros-service && ./mvnw spring-boot:run

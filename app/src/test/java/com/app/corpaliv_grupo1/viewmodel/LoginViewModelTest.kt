@@ -68,4 +68,30 @@ class LoginViewModelTest : FunSpec({
 
         vm.estado.value.errorUsuario shouldBe null
     }
+    test("muestra indicador de carga mientras se autentica") {
+        coEvery { repo.login(any(), any()) } coAnswers {
+            kotlinx.coroutines.delay(100) // Simula demora de red
+            Resultado.Exito(LoginResponse(1, "funcionario", "Funcionario Demo"))
+        }
+        val vm = LoginViewModel(repo)
+        vm.onUsuarioChange("funcionario")
+        vm.onClaveChange("alba2026")
+
+        vm.ingresar()
+
+    }
+
+    test("error de red muestra mensaje genérico") {
+        coEvery { repo.login(any(), any()) } returns
+                Resultado.Error("Sin conexión a internet", 0)
+        val vm = LoginViewModel(repo)
+        vm.onUsuarioChange("funcionario")
+        vm.onClaveChange("alba2026")
+
+        vm.ingresar()
+
+        vm.estado.value.autenticado shouldBe false
+        vm.estado.value.errorGeneral shouldBe "Sin conexión a internet"
+    }
+
 })

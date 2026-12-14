@@ -62,4 +62,12 @@ class ProgramasViewModelTest : FunSpec({
         vm.estado.value.error shouldBe null
         vm.estado.value.programas.size shouldBe 1
     }
+
+    test("si no hay programas muestra lista vacía sin error") {
+        coEvery { repo.listar() } returns Resultado.Exito(emptyList())
+        val vm = ProgramasViewModel(repo)
+
+        vm.estado.value.programas shouldBe emptyList()
+        vm.estado.value.error shouldBe null
+    }
 })

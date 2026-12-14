@@ -59,4 +59,14 @@ class IndicadoresViewModelTest : FunSpec({
 
         vm.estado.value.shouldBeInstanceOf<IndicadoresUiState.Exito>()
     }
+    test("respuesta parcial solo muestra los indicadores disponibles") {
+        coEvery { api.getIndicadores() } returns IndicadoresResponse(
+            null, null, dto("dolar", 950.0), null, null
+        )
+        val vm = IndicadoresViewModel(IndicadoresRepository(api))
+
+        val estado = vm.estado.value as IndicadoresUiState.Exito
+        estado.indicadores.size shouldBe 1
+        estado.indicadores.first().codigo shouldBe "dolar"
+    }
 })
