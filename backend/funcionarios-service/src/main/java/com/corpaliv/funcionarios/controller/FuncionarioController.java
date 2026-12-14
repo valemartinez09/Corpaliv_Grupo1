@@ -20,7 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
+import com.corpaliv.funcionarios.dto.*;
+import com.corpaliv.funcionarios.model.Rol;
 @RestController
 @RequestMapping("/api/funcionarios")
 public class FuncionarioController {
@@ -66,5 +67,22 @@ public class FuncionarioController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
         servicio.eliminar(id);
+    }
+
+    @PostMapping("/registro")
+    @ResponseStatus(HttpStatus.CREATED)
+    public LoginResponse registrar(@Valid @RequestBody RegistroUsuarioRequest datos) {
+        return servicio.registrar(datos);
+    }
+
+    @PostMapping("/recuperar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recuperar(@Valid @RequestBody RecuperarRequest datos) {
+        servicio.recuperar(datos);
+    }
+
+    @PutMapping("/{id}/perfil")
+    public LoginResponse perfil(@PathVariable Long id, @Valid @RequestBody PerfilRequest datos) {
+        return servicio.actualizarPerfil(id, datos);
     }
 }

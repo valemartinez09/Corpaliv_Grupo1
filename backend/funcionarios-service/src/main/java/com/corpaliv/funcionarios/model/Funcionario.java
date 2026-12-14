@@ -55,4 +55,16 @@ public class Funcionario {
 
     public long getBloqueadoHasta() { return bloqueadoHasta; }
     public void setBloqueadoHasta(long bloqueadoHasta) { this.bloqueadoHasta = bloqueadoHasta; }
+
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    private Rol rol;
+
+    private String respuestaHash;
+
+    // Las cuentas antiguas no tienen rol: se tratan como funcionario
+    public Rol getRol() { return rol == null ? Rol.FUNCIONARIO : rol; }
+    public void setRol(Rol rol) { this.rol = rol; }
+
+    public String getRespuestaHash() { return respuestaHash; }
+    public void setRespuestaHash(String respuestaHash) { this.respuestaHash = respuestaHash; }
 }

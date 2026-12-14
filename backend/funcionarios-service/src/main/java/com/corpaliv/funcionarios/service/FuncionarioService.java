@@ -18,7 +18,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.corpaliv.funcionarios.dto.*;
+import com.corpaliv.funcionarios.model.Rol;
 @Service
 public class FuncionarioService {
 
@@ -86,6 +87,61 @@ public class FuncionarioService {
         repositorio.save(f);
     }
 
+    // ógica para registrarse, recuperar la contraseña y editar el perfil.
+    @Transactional
+    public LoginResponse registrar(RegistroUsuarioRequest datos) {
+        if (datos.rol() != Rol.PERSONA && datos.rol() != Rol.EMPRESA) {
+            throw new ReglaNegocioException("Solo puedes registrarte como persona o empresa");
+        }
+        String usuario = normalizar(datos.usuario());
+        if (repositorio.existsByUsuario(usuario)) {
+            throw new ConflictoException("Ese usuario ya existe");
+        }
+        validarClave(datos.clave());
+
+        Funcionario f = new Funcionario();
+        f.setUsuario(usuario);
+        f.setNombre(datos.nombre().trim());
+        f.setClaveHash(encoder.encode(datos.clave()));
+        f.setRespuestaHash(encoder.encode(normalizar(datos.respuesta())));
+        f.setRol(datos.rol());
+        f.setActivo(true);
+        return LoginResponse.desde(repositorio.save(f));
+    }
+
+    @Transactional(noRollbackFor = CredencialesInvalidasException.class)
+    public void recuperar(RecuperarRequest datos) {
+        validarClave(datos.claveNueva());
+        Funcionario f = repositorio.findByUsuario(normalizar(datos.usuario()))
+                .orElseThrow(CredencialesInvalidasException::new);
+
+        long ahora = System.currentTimeMillis();
+        if (f.getBloqueadoHasta() > ahora) {
+            throw new CuentaBloqueadaException((f.getBloqueadoHasta() - ahora + 59_999L) / 60_000L);
+        }
+        if (f.getRespuestaHash() == null
+                || !encoder.matches(normalizar(datos.respuesta()), f.getRespuestaHash())) {
+            registrarFallo(f, ahora);
+            throw new CredencialesInvalidasException();
+        }
+        f.setClaveHash(encoder.encode(datos.claveNueva()));
+        f.setIntentosFallidos(0);
+        repositorio.save(f);
+    }
+
+    @Transactional
+    public LoginResponse actualizarPerfil(Long id, PerfilRequest datos) {
+        Funcionario f = buscar(id);
+        if (!encoder.matches(datos.claveActual(), f.getClaveHash())) {
+            throw new ReglaNegocioException("La contraseña actual no es correcta");
+        }
+        f.setNombre(datos.nombre().trim());
+        if (datos.claveNueva() != null && !datos.claveNueva().isBlank()) {
+            validarClave(datos.claveNueva());
+            f.setClaveHash(encoder.encode(datos.claveNueva()));
+        }
+        return LoginResponse.desde(repositorio.save(f));
+    }
     // ---------- CRUD ----------
 
     @Transactional(readOnly = true)

@@ -62,7 +62,8 @@ class LoginViewModel(
                             Sesion(
                                 id = resultado.datos.id,
                                 usuario = resultado.datos.usuario,
-                                nombre = resultado.datos.nombre
+                                nombre = resultado.datos.nombre,
+                                rol = resultado.datos.rol
                             )
                         )
                     }
